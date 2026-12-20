@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Medora Auri Family Beach Resort</title>
+<meta name="description" content="See Medora Auri Family Beach Resort: rooms with a sea view, kids' club, dining, wellness and gym. Get the best offer directly." />
+<meta name="theme-color" content="#0E4C5A" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/posters/arrival.jpg">
+<style>
+  :root{
+    --sand:#E8DCC8; --sea:#0E4C5A; --foam:#FAF7F0; --gold:#E0A54B; --ink:#1A2E33;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Inter",system-ui,-apple-system,sans-serif;
+    --pad:clamp(18px,5.5vw,28px);
+    --dock-space:150px;               /* set from JS to the real dock height */
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:#06161a url(assets/offer-bg.jpg) center/cover no-repeat;
+    color:var(--foam); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased; overscroll-behavior:none; overflow:hidden;
+  }
+  body::before{content:"";position:fixed;inset:0;background:rgba(4,16,19,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  a{color:inherit}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  /* ---------- App frame: full screen on phones, a 9:16 column on desktop ---------- */
+  .app{
+    position:relative; height:100vh; height:100svh;
+    width:100%; max-width:calc(100svh * 9 / 16); min-width:min(100%,360px);
+    margin:0 auto; overflow:hidden; background:#000;
+  }
+  @media (min-width:700px){ .app{box-shadow:0 0 80px rgba(0,0,0,.6)} }
+
+  /* ---------- Vertical reel ---------- */
+  .reel{
+    position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
+    scroll-snap-type:y mandatory; overscroll-behavior:contain;
+    scrollbar-width:none;
+  }
+  .reel::-webkit-scrollbar{display:none}
+  .slide{position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always; overflow:hidden}
+
+  .vid{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#0a1a1e}
+  .scrim{
+    position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(to bottom, rgba(6,20,24,.55) 0%, rgba(6,20,24,0) 20%),
+      linear-gradient(to top, rgba(6,20,24,.88) 0%, rgba(6,20,24,.55) 30%, rgba(6,20,24,0) 58%);
+  }
+
+  /* ---------- Rooms: horizontal swipe inside one vertical stop ---------- */
+  .hs{
+    display:flex; height:100%; overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain;
+  }
+  .hs::-webkit-scrollbar{display:none}
+  .hslide{position:relative; flex:0 0 100%; height:100%; scroll-snap-align:start; scroll-snap-stop:always; overflow:hidden}
+  .arrow{
+    position:absolute; top:46%; z-index:6; width:42px; height:42px; border-radius:50%;
+    display:grid; place-items:center;
+    background:rgba(250,247,240,.16); border:1px solid rgba(250,247,240,.3);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    transition:opacity .3s, background .3s;
+  }
+  .arrow:hover{background:rgba(250,247,240,.3)}
+  .arrow svg{width:20px;height:20px}
+  .arrow--prev{left:10px} .arrow--next{right:10px}
+  .arrow[hidden]{display:grid; opacity:0; pointer-events:none}
+  .dots{display:flex; gap:6px; margin-top:12px}
+  .dots span{width:6px;height:6px;border-radius:3px;background:rgba(250,247,240,.4);transition:all .35s var(--ease)}
+  .dots span.on{width:20px;background:var(--foam)}
+
+  /* ---------- Captions ---------- */
+  .cap{
+    position:absolute; left:var(--pad); right:var(--pad);
+    bottom:calc(var(--dock-space) + 20px); z-index:5; max-width:34ch;
+  }
+  .kicker{
+    font-size:.7rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:.55rem;
+  }
+  .cap h2{
+    font-family:var(--serif); font-weight:340; letter-spacing:-.015em;
+    font-size:clamp(1.9rem,8vw,2.6rem); line-height:1.04; text-wrap:balance;
+  }
+  .cap h2 em{font-style:italic}
+  .cap p:not(.kicker){
+    font-family:var(--serif); font-weight:330; font-size:clamp(1rem,4.2vw,1.15rem);
+    line-height:1.45; color:rgba(250,247,240,.9); margin-top:.6rem;
+  }
+  .cap > *{opacity:0; transform:translateY(14px)}
+  .in .cap > *{opacity:1; transform:none; transition:opacity .7s ease, transform .7s var(--ease)}
+  .in .cap > :nth-child(2){transition-delay:.08s}
+  .in .cap > :nth-child(3){transition-delay:.16s}
+  .in .cap > :nth-child(4){transition-delay:.24s}
+
+  /* ---------- Top: logo + chapter links ---------- */
+  .top{
+    position:absolute; top:0; left:0; right:0; z-index:20;
+    padding:calc(14px + env(safe-area-inset-top)) 0 0; pointer-events:none;
+  }
+  .brand{display:inline-block; margin-left:var(--pad); pointer-events:auto; line-height:0; filter:drop-shadow(0 1px 10px rgba(0,0,0,.45))}
+  .brand img{height:30px; width:auto; filter:brightness(0) invert(1)}
+  .chapters{
+    display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;
+    padding:12px var(--pad) 4px; margin-top:2px;
+    opacity:0; transform:translateY(-8px); transition:opacity .5s, transform .5s var(--ease);
+    mask-image:linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 24px), transparent 100%);
+  }
+  .chapters::-webkit-scrollbar{display:none}
+  .past-intro .chapters{opacity:1; transform:none; pointer-events:auto}
+  .chapters button{
+    flex:0 0 auto; padding:7px 13px; border-radius:999px;
+    font-size:.8rem; font-weight:500; white-space:nowrap;
+    background:rgba(6,20,24,.35); border:1px solid rgba(250,247,240,.25);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    transition:background .3s, color .3s, border-color .3s;
+  }
+  .chapters button[aria-current="true"]{background:var(--foam); color:var(--ink); border-color:var(--foam)}
+
+  /* ---------- Intro (first screen) ---------- */
+  .intro{
+    position:absolute; left:var(--pad); right:var(--pad);
+    bottom:calc(var(--dock-space) + 16px); z-index:5;
+  }
+  .intro > *{opacity:0; transform:translateY(16px)}
+  .intro-on .intro > *{opacity:1; transform:none; transition:opacity .8s ease, transform .8s var(--ease)}
+  .intro-on .intro > :nth-child(2){transition-delay:.1s}
+  .intro-on .intro > :nth-child(3){transition-delay:.35s}
+  .intro-on .intro > :nth-child(4){transition-delay:.45s}
+  .intro-on .intro > :nth-child(5){transition-delay:.7s}
+  .intro h1{
+    font-family:var(--serif); font-weight:340; letter-spacing:-.015em;
+    font-size:clamp(2rem,8.6vw,2.7rem); line-height:1.03;
+  }
+  .intro h1 em{font-style:italic}
+  .intro .ask-first{
+    font-family:var(--serif); font-style:italic; font-size:1.08rem;
+    color:rgba(250,247,240,.92); margin:1.1rem 0 .7rem;
+  }
+  .picks{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .pick{
+    display:flex; align-items:center; gap:10px; text-align:left;
+    padding:6px 10px 6px 6px; border-radius:16px;
+    background:rgba(6,20,24,.42); border:1px solid rgba(250,247,240,.22);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    transition:background .3s, border-color .3s, transform .3s var(--ease);
+  }
+  .pick:hover{background:rgba(250,247,240,.16); border-color:rgba(250,247,240,.45)}
+  .pick:active{transform:scale(.97)}
+  .pick img{width:40px; height:54px; object-fit:cover; border-radius:10px; flex:0 0 auto}
+  .pick b{display:block; font-weight:600; font-size:.9rem; line-height:1.2}
+  .pick small{display:block; font-size:.74rem; color:rgba(250,247,240,.72); margin-top:2px; line-height:1.25}
+  .swipe-hint{
+    display:flex; align-items:center; gap:8px; margin-top:.9rem;
+    font-size:.8rem; color:rgba(250,247,240,.75);
+  }
+  .swipe-hint svg{width:16px; height:16px; animation:nudge 1.8s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+
+  /* ---------- Offer (last screen) ---------- */
+  #arrival .scrim{
+    background:
+      linear-gradient(to bottom, rgba(6,20,24,.5) 0%, rgba(6,20,24,0) 18%),
+      linear-gradient(to top, rgba(6,20,24,.94) 0%, rgba(6,20,24,.8) 42%, rgba(6,20,24,.35) 62%, rgba(6,20,24,0) 78%);
+  }
+  .slide--offer{background:#0a1a1e url(assets/offer-bg.jpg) center/cover no-repeat}
+  .slide--offer .scrim{background:linear-gradient(to bottom, rgba(6,20,24,.55), rgba(6,20,24,.72) 45%, rgba(6,20,24,.9))}
+  .offer{
+    position:absolute; left:var(--pad); right:var(--pad);
+    top:calc(112px + env(safe-area-inset-top)); bottom:calc(var(--dock-space) + 16px);
+    display:flex; flex-direction:column; justify-content:center; gap:0; z-index:5;
+  }
+  .offer > *{opacity:0; transform:translateY(14px)}
+  .in .offer > *{opacity:1; transform:none; transition:opacity .7s ease, transform .7s var(--ease)}
+  .in .offer > :nth-child(2){transition-delay:.08s}
+  .in .offer > :nth-child(3){transition-delay:.18s}
+  .in .offer > :nth-child(4){transition-delay:.26s}
+  .in .offer > :nth-child(5){transition-delay:.34s}
+  .in .offer > :nth-child(6){transition-delay:.42s}
+  .ratings{
+    background:#F0EDED; border-radius:16px; padding:10px 12px; max-width:340px;
+    box-shadow:0 14px 40px rgba(0,0,0,.35);
+  }
+  .ratings img{width:100%; height:auto; display:block}
+  .offer h2{
+    font-family:var(--serif); font-weight:340; letter-spacing:-.015em;
+    font-size:clamp(2rem,8.4vw,2.7rem); line-height:1.04; margin-top:1.6rem;
+  }
+  .offer h2 em{font-style:italic}
+  .offer p:not(.kicker):not(.note){font-family:var(--serif); font-size:1.05rem; line-height:1.45; color:rgba(250,247,240,.9); margin-top:.7rem; max-width:32ch}
+  .cta{
+    display:inline-flex; align-items:center; justify-content:center; gap:.6em; align-self:flex-start;
+    margin-top:1.3rem; padding:1rem 1.6rem; border-radius:999px;
+    background:var(--gold); color:var(--ink); text-decoration:none;
+    font-weight:600; font-size:1rem; transition:background .3s, transform .3s var(--ease);
+  }
+  .cta:hover{background:var(--foam); transform:translateY(-2px)}
+  .cta svg{width:18px; height:18px}
+  .offer .note{font-family:var(--sans); font-size:.82rem; color:rgba(250,247,240,.72); margin-top:.9rem}
+
+  /* ---------- Contact dock ---------- */
+  .dock{
+    position:absolute; left:10px; right:10px; z-index:30;
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    padding:8px; border-radius:26px;
+    background:rgba(6,20,24,.55); border:1px solid rgba(250,247,240,.16);
+    backdrop-filter:blur(16px) saturate(1.2); -webkit-backdrop-filter:blur(16px) saturate(1.2);
+  }
+  .actions{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px}
+  .act{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    height:50px; border-radius:16px; text-decoration:none;
+    background:rgba(250,247,240,.09); border:1px solid rgba(250,247,240,.12);
+    font-size:.72rem; font-weight:500; letter-spacing:.01em; color:rgba(250,247,240,.92);
+    transition:background .25s, transform .25s var(--ease);
+  }
+  .act:hover{background:rgba(250,247,240,.2)}
+  .act:active{transform:scale(.96)}
+  .act svg{width:19px; height:19px}
+  .act--wa svg{color:#25D366}
+  .act--inq{background:rgba(224,165,75,.2); border-color:rgba(224,165,75,.45)}
+  .act--inq svg{color:var(--gold)}
+
+  .ask{
+    display:flex; align-items:center; gap:8px;
+    height:52px; padding:0 6px; border-radius:999px; background:var(--foam);
+  }
+  .ask img{width:40px; height:40px; border-radius:50%; object-fit:cover; flex:0 0 auto}
+  .ask input{
+    flex:1; min-width:0; height:100%; border:0; outline:0; background:transparent;
+    font-family:var(--sans); font-size:16px; /* 16px stops iOS zooming in */ color:var(--ink);
+  }
+  .ask input::placeholder{color:rgba(26,46,51,.6)}
+  .send{
+    width:40px; height:40px; border-radius:50%; flex:0 0 auto;
+    display:grid; place-items:center; background:var(--sea); color:var(--foam);
+    transition:background .25s, transform .25s var(--ease), opacity .25s;
+  }
+  .send:hover{background:var(--ink)}
+  .send svg{width:18px; height:18px}
+  .ask:not(.has-text) .send{opacity:.55}
+
+  /* Focus states */
+  :is(a,button,input):focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+  .ask:focus-within{box-shadow:0 0 0 3px rgba(224,165,75,.6)}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.001s !important; animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===== Top: logo + chapter links ===== -->
+  <header class="top">
+    <a class="brand" href="#arrival" aria-label="Medora Auri, back to start"><img src="assets/medora-logo-white.svg" alt="Medora Hotels &amp; Resorts"></a>
+    <nav class="chapters" aria-label="Jump to">
+      <button data-go="arrival">Arrival</button>
+      <button data-go="rooms">Rooms</button>
+      <button data-go="kids">Kids' club</button>
+      <button data-go="dining">Dining</button>
+      <button data-go="wellness">Wellness</button>
+      <button data-go="gym">Gym</button>
+      <button data-go="offer">Best offer</button>
+    </nav>
+  </header>
+
+  <main class="reel" id="reel">
+
+    <!-- 1. Arrival: the hook -->
+    <section class="slide" id="arrival" data-name="Arrival">
+      <video class="vid" data-src="assets/video/arrival.mp4" poster="assets/posters/arrival.jpg" muted loop playsinline preload="none"></video>
+      <div class="scrim"></div>
+      <div class="intro">
+        <p class="kicker">Medora Auri Family Beach Resort</p>
+        <h1>Your family's place<br><em>by the sea</em></h1>
+        <p class="ask-first">What would you like to see first?</p>
+        <div class="picks">
+          <button class="pick" data-go="rooms"><img src="assets/posters/room-3.jpg" alt=""><span><b>Rooms</b><small>4 rooms, all with a balcony</small></span></button>
+          <button class="pick" data-go="kids"><img src="assets/posters/kids.jpg" alt=""><span><b>Kids' club</b><small>Play, crafts, mini disco</small></span></button>
+          <button class="pick" data-go="dining"><img src="assets/posters/dining.jpg" alt=""><span><b>Dining</b><small>Buffet with a sea view</small></span></button>
+          <button class="pick" data-go="wellness"><img src="assets/posters/wellness.jpg" alt=""><span><b>Wellness &amp; gym</b><small>Time just for you</small></span></button>
+        </div>
+        <p class="swipe-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Or swipe up to see it all</p>
+      </div>
+    </section>
+
+    <!-- 2. Rooms: 4 videos, swipe sideways -->
+    <section class="slide" id="rooms" data-name="Rooms">
+      <div class="hs" id="roomsTrack">
+        <div class="hslide">
+          <video class="vid" data-src="assets/video/room-1.mp4" poster="assets/posters/room-1.jpg" muted loop playsinline preload="none"></video>
+          <div class="scrim"></div>
+          <div class="cap"><p class="kicker" data-room-label>Room 1 of 4</p><h2>Wake up <em>to the sea</em></h2><p>Swipe sideways to compare all four rooms.</p><div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div></div>
+        </div>
+        <div class="hslide">
+          <video class="vid" data-src="assets/video/room-2.mp4" poster="assets/posters/room-2.jpg" muted loop playsinline preload="none"></video>
+          <div class="scrim"></div>
+          <div class="cap"><p class="kicker" data-room-label>Room 2 of 4</p><h2>Wake up <em>to the sea</em></h2><p>Your own balcony, coffee in hand, mountains behind you.</p><div class="dots" aria-hidden="true"><span></span><span class="on"></span><span></span><span></span></div></div>
+        </div>
+        <div class="hslide">
+          <video class="vid" data-src="assets/video/room-3.mp4" poster="assets/posters/room-3.jpg" muted loop playsinline preload="none"></video>
+          <div class="scrim"></div>
+          <div class="cap"><p class="kicker" data-room-label>Room 3 of 4</p><h2>Wake up <em>to the sea</em></h2><p>Bright, calm rooms with space to unpack and settle in.</p><div class="dots" aria-hidden="true"><span></span><span></span><span class="on"></span><span></span></div></div>
+        </div>
+        <div class="hslide">
+          <video class="vid" data-src="assets/video/room-4.mp4" poster="assets/posters/room-4.jpg" muted loop playsinline preload="none"></video>
+          <div class="scrim"></div>
+          <div class="cap"><p class="kicker" data-room-label>Room 4 of 4</p><h2>Wake up <em>to the sea</em></h2><p>Seen them all? Swipe up to meet the kids' club.</p><div class="dots" aria-hidden="true"><span></span><span></span><span></span><span class="on"></span></div></div>
+        </div>
+      </div>
+      <button class="arrow arrow--prev" id="roomPrev" aria-label="Previous room" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="arrow arrow--next" id="roomNext" aria-label="Next room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </section>
+
+    <!-- 3. Kids' club -->
+    <section class="slide" id="kids" data-name="Kids' club">
+      <video class="vid" data-src="assets/video/kids.mp4" poster="assets/posters/kids.jpg" muted loop playsinline preload="none"></video>
+      <div class="scrim"></div>
+      <div class="cap"><p class="kicker">Kids' club</p><h2>Their own <em>little world</em></h2><p>A playhouse, crafts, face painting and mini disco. They won't want to leave.</p></div>
+    </section>
+
+    <!-- 4. Dining -->
+    <section class="slide" id="dining" data-name="Dining">
+      <video class="vid" data-src="assets/video/dining.mp4" poster="assets/posters/dining.jpg" muted loop playsinline preload="none"></video>
+      <div class="scrim"></div>
+      <div class="cap"><p class="kicker">Restaurant</p><h2>Something for <em>every plate</em></h2><p>A full buffet, served with a view of the Adriatic. Picky eaters included.</p></div>
+    </section>
+
+    <!-- 5. Wellness -->
+    <section class="slide" id="wellness" data-name="Wellness">
+      <video class="vid" data-src="assets/video/wellness.mp4" poster="assets/posters/wellness.jpg" muted loop playsinline preload="none"></video>
+      <div class="scrim"></div>
+      <div class="cap"><p class="kicker">Wellness</p><h2>An hour <em>just for you</em></h2><p>Whirlpool and quiet loungers while the kids are at the club.</p></div>
+    </section>
+
+    <!-- 6. Gym -->
+    <section class="slide" id="gym" data-name="Gym">
+      <video class="vid" data-src="assets/video/gym.mp4" poster="assets/posters/gym.jpg" muted loop playsinline preload="none"></video>
+      <div class="scrim"></div>
+      <div class="cap"><p class="kicker">Fitness</p><h2>Keep your routine, <em>change the view</em></h2><p>A fully equipped gym looking out over the sea.</p></div>
+    </section>
+
+    <!-- 7. Best offer -->
+    <section class="slide slide--offer" id="offer" data-name="Best offer">
+      <div class="scrim"></div>
+      <div class="offer">
+        <p class="kicker">The ratings speak for us</p>
+        <div class="ratings"><img src="assets/ratings.png" alt="Booking.com 9.1 Excellent from 2,986 reviews. Google 4.7 Excellent from 3,580 reviews."></div>
+        <h2>Get the best offer, <em>directly</em></h2>
+        <p>Book with us and talk to a real person, in your language.</p>
+        <a class="cta" data-link="inquiry" data-track="inquiry_cta" href="https://medorahotels.com/en/quick-inquiry/3343">Send a quick inquiry
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        <p class="note">Or message, call or email us below.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Contact dock (always visible) ===== -->
+  <form class="dock" id="dock" autocomplete="off">
+    <div class="actions">
+      <a class="act act--wa" data-link="whatsapp" data-track="whatsapp" href="https://wa.me/43676800800713" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.69 8.24-8.23 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>
+        WhatsApp</a>
+      <a class="act" data-link="phone" data-track="call" href="tel:+385601701">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Call</a>
+      <a class="act" data-link="email" data-track="email" href="mailto:reservations@medorahotels.com?subject=Medora%20Auri%20inquiry">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        Email</a>
+      <a class="act act--inq" data-link="inquiry" data-track="inquiry" href="https://medorahotels.com/en/quick-inquiry/3343">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+        Inquiry</a>
+    </div>
+    <label class="ask" id="ask">
+      <img id="agentPhoto" src="assets/agent.svg" alt="Your Medora host">
+      <span class="sr-only">Message us on WhatsApp</span>
+      <input id="askInput" type="text" enterkeyhint="send" placeholder="We speak your language" maxlength="500">
+      <button class="send" type="submit" aria-label="Send on WhatsApp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+      </button>
+    </label>
+  </form>
+</div>
+
+<script>
+/* ============================================================
+   EDIT HERE: contact details, agent and room names
+   ============================================================ */
+const CONFIG = {
+  whatsapp: '43676800800713',                 // digits only, no + or spaces
+  phone:    '+385601701',
+  email:    'reservations@medorahotels.com',
+  inquiry:  'https://medorahotels.com/en/quick-inquiry/3343',
+  agentName:  '',                             // e.g. 'Ana' -> placeholder becomes "Ana · We speak your language"
+  agentPhoto: 'assets/agent.svg',             // e.g. 'assets/agent.jpg' (square photo, min 120x120)
+  roomNames: ['', '', '', '']                 // e.g. ['Superior double, sea view', ...]; empty = "Room 1 of 4"
+};
+
+(function(){
+  const app   = document.getElementById('app');
+  const reel  = document.getElementById('reel');
+  const dock  = document.getElementById('dock');
+  const ask   = document.getElementById('ask');
+  const input = document.getElementById('askInput');
+  const track = document.getElementById('roomsTrack');
+  const prev  = document.getElementById('roomPrev');
+  const next  = document.getElementById('roomNext');
+  const slides = [...document.querySelectorAll('.slide')];
+  const navBtns = [...document.querySelectorAll('.chapters button')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dl = (window.dataLayer = window.dataLayer || []);
+
+  /* --- apply CONFIG --- */
+  const links = {
+    whatsapp: 'https://wa.me/' + CONFIG.whatsapp,
+    phone: 'tel:' + CONFIG.phone,
+    email: 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Medora Auri inquiry'),
+    inquiry: CONFIG.inquiry
+  };
+  document.querySelectorAll('[data-link]').forEach(a => a.href = links[a.dataset.link]);
+  document.getElementById('agentPhoto').src = CONFIG.agentPhoto;
+  if (CONFIG.agentName) {
+    input.placeholder = CONFIG.agentName + ' · We speak your language';
+    document.getElementById('agentPhoto').alt = CONFIG.agentName + ', your Medora host';
+  }
+  document.querySelectorAll('[data-room-label]').forEach((el, i) => {
+    if (CONFIG.roomNames[i]) el.textContent = CONFIG.roomNames[i];
+  });
+
+  /* --- keep captions above the dock, whatever its real height --- */
+  const setDock = () => app.style.setProperty('--dock-space', (app.clientHeight - dock.offsetTop) + 'px');
+  new ResizeObserver(setDock).observe(dock); addEventListener('resize', setDock); setDock();
+
+  /* --- videos: load only when near, play only when on screen --- */
+  const load = v => { if (v && !v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'auto'; v.load(); } };
+  const firstVideo = s => s && s.querySelector('video');
+  let activeVideo = null;
+
+  const vio = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= 0.6) {
+        load(v); v.muted = true;
+        if (activeVideo !== v) v.currentTime = 0;
+        activeVideo = v;
+        v.play().catch(() => {});
+        // warm up what comes next: next room (sideways) and next section (down)
+        const hs = v.closest('.hslide');
+        if (hs) load(hs.nextElementSibling && hs.nextElementSibling.querySelector('video'));
+        const s = v.closest('.slide');
+        load(firstVideo(slides[slides.indexOf(s) + 1]));
+      } else {
+        v.pause();
+      }
+    });
+  }, { threshold: [0, 0.6] });
+  document.querySelectorAll('video[data-src]').forEach(v => vio.observe(v));
+
+  document.addEventListener('visibilitychange', () => {
+    if (!activeVideo) return;
+    document.hidden ? activeVideo.pause() : activeVideo.play().catch(() => {});
+  });
+
+  /* --- which section is on screen --- */
+  let current = 0;
+  const sio = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!(e.isIntersecting && e.intersectionRatio >= 0.6)) return;
+      const i = slides.indexOf(e.target);
+      current = i;
+      slides.forEach((s, j) => s.classList.toggle('in', j === i));
+      app.classList.toggle('past-intro', i > 0);
+      navBtns.forEach(b => b.setAttribute('aria-current', b.dataset.go === e.target.id ? 'true' : 'false'));
+      const on = navBtns.find(b => b.dataset.go === e.target.id);
+      if (on) on.parentElement.scrollTo({ left: on.offsetLeft - 24, behavior: reduced ? 'auto' : 'smooth' });
+      dl.push({ event: 'reel_view', reel_section: e.target.id });
+    });
+  }, { threshold: [0, 0.6] });
+  slides.forEach(s => sio.observe(s));
+
+  /* --- jump links (intro picks + top chapters) --- */
+  const go = id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id === 'rooms') track.scrollTo({ left: 0 });
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    dl.push({ event: 'reel_jump', reel_section: id });
+  };
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+  document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); go('arrival'); });
+
+  /* --- rooms: arrows + position --- */
+  const roomIndex = () => Math.round(track.scrollLeft / track.clientWidth);
+  const updateArrows = () => { const i = roomIndex(); prev.hidden = i <= 0; next.hidden = i >= 3; };
+  track.addEventListener('scroll', () => requestAnimationFrame(updateArrows), { passive: true });
+  const step = d => track.scrollBy({ left: d * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+
+  /* --- keyboard --- */
+  addEventListener('keydown', e => {
+    if (document.activeElement === input) return;
+    if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); slides[Math.min(current + 1, slides.length - 1)].scrollIntoView({ behavior: 'smooth' }); }
+    else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); slides[Math.max(current - 1, 0)].scrollIntoView({ behavior: 'smooth' }); }
+    else if (slides[current].id === 'rooms' && e.key === 'ArrowRight') step(1);
+    else if (slides[current].id === 'rooms' && e.key === 'ArrowLeft') step(-1);
+  });
+
+  /* --- chat bar: typed message goes to WhatsApp, pre-filled --- */
+  input.addEventListener('input', () => ask.classList.toggle('has-text', input.value.trim().length > 0));
+  dock.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    dl.push({ event: 'reel_contact', channel: 'whatsapp_typed' });
+    window.open(links.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  });
+  document.querySelectorAll('[data-track]').forEach(a =>
+    a.addEventListener('click', () => dl.push({ event: 'reel_contact', channel: a.dataset.track })));
+
+  /* --- start: video first, the choice a moment later --- */
+  const arrival = slides[0];
+  load(firstVideo(arrival));
+  load(firstVideo(slides[1]));
+  setTimeout(() => arrival.classList.add('intro-on'), reduced ? 0 : 1800);
+})();
+</script>
+</body>
+</html>
